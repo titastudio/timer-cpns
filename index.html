@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Timer CAT SKD</title>
+<meta name="description" content="Lembar jawaban + timer per soal untuk latihan SKD/SKB CPNS 2026 (buku Kerjakan & Lulus).">
+<meta name="theme-color" content="#0B3D91">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f6fa,#0e1320);--card:light-dark(#fff,#171e2e);--ink:light-dark(#0f1a2e,#e8edf7);--mute:light-dark(#5b6880,#97a3ba);--line:light-dark(#dde3ee,#29324a);--navy:#0B3D91;--blue:light-dark(#1F63D6,#5b93f0);--ok:light-dark(#0f8a4b,#3ccf83);--warn:light-dark(#c76a00,#ffaa3b);--bad:light-dark(#c62828,#ff6b6b);--ice:light-dark(#e6effc,#1c2a46)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:10px;min-height:44px;padding:0 14px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button.pri{background:var(--navy);border-color:var(--navy);color:#fff;font-weight:600}
+button.ghost{background:transparent}
+.wrap{max-width:980px;margin:0 auto;padding:16px max(4vw,14px) 40px}
+h1{font-size:28px;line-height:1.1;margin:8px 0 4px}h2{font-size:18px;margin:22px 0 10px}
+.mute{color:var(--mute);font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+.mode{text-align:left;padding:14px;height:auto;display:block}.mode b{display:block;font-size:17px}.mode span{color:var(--mute);font-size:14px}
+.mode:hover{border-color:var(--blue)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+label.f{display:grid;gap:4px;font-size:14px;color:var(--mute)}label.f input,label.f select{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:0 10px;font-size:16px;width:100%}
+.hide{display:none!important}
+/* ujian */
+.top{position:sticky;top:0;z-index:5;background:var(--navy);color:#fff}
+.top .in{max-width:980px;margin:0 auto;padding:10px max(4vw,14px);display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.clock{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.5px}
+.clock.low{color:#ffb3b3}
+.top .sm{font-size:13px;opacity:.85}
+.top button{background:transparent;color:#fff;border-color:#ffffff55}
+.secs{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.secs button{flex:1 1 0;padding:6px 8px;line-height:1.2}.secs button.on{border-color:var(--blue);background:var(--ice);font-weight:600}.secs small{display:block;color:var(--mute);font-size:12px}
+.qbox{display:grid;gap:14px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}.qbox>.card:first-child{position:sticky;top:76px}
+@media(max-width:720px){.qbox{grid-template-columns:minmax(0,1fr)}.qbox>.card:first-child{position:static}}
+.qno{font-size:46px;font-weight:800;line-height:1;color:var(--blue);font-variant-numeric:tabular-nums}
+.qt{font-size:40px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
+.bar{height:10px;border-radius:6px;background:var(--line);overflow:hidden;margin:10px 0 6px}.bar i{display:block;height:100%;width:0;background:var(--ok);transition:width .25s linear}
+.bar.w i{background:var(--warn)}.bar.b i{background:var(--bad)}
+.hint{min-height:22px;font-size:14px;font-weight:600}
+.opts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:12px 0}
+.opts button{font-size:24px;font-weight:700;min-height:64px}
+.opts button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.nav{display:flex;gap:8px;flex-wrap:wrap}.nav button{flex:1 1 90px}
+button.ragu.on{background:var(--warn);border-color:var(--warn);color:#fff}
+.sheet{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:5px;margin-top:8px}
+.sheet button{min-height:40px;padding:0;font-size:14px;font-variant-numeric:tabular-nums;border-radius:8px}
+.sheet .a{background:var(--ice);border-color:var(--blue);color:var(--blue);font-weight:700}
+.sheet .r{background:var(--warn);border-color:var(--warn);color:#fff}
+.sheet .c{outline:2px solid var(--ink);outline-offset:1px}
+.sheet .gap{grid-column:1/-1;font-size:12px;color:var(--mute);margin-top:4px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:8px}.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-1px;border:1px solid var(--line)}
+/* hasil */
+.scores{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.sc{border-radius:14px;padding:14px;background:var(--card);border:1px solid var(--line)}.sc b{display:block;font-size:34px;line-height:1.1;font-variant-numeric:tabular-nums}.sc.ok{border-color:var(--ok)}.sc.ok b{color:var(--ok)}.sc.no{border-color:var(--bad)}.sc.no b{color:var(--bad)}
+.verdict{font-size:20px;font-weight:700;margin:14px 0 4px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mute);font-weight:600}td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 6px;border-radius:6px}.tag.ok{background:var(--ok);color:#fff}.tag.no{background:var(--bad);color:#fff}.tag.r{background:var(--warn);color:#fff}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.filters button.on{background:var(--ice);border-color:var(--blue);font-weight:600}
+.scroll{overflow-x:auto}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);max-width:420px;width:calc(100% - 32px)}dialog::backdrop{background:#0008}
+.paused{position:fixed;inset:0;background:var(--bg);z-index:9;display:grid;place-items:center;text-align:center}
+@media(max-width:600px){h1{font-size:24px}.clock{font-size:26px}.qno{font-size:38px}.opts button{min-height:58px}.stack thead{display:none}.stack tr{display:grid;padding:8px 0;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 0}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+
+<!-- ================= BERANDA ================= -->
+<section id="home" class="wrap">
+  <h1>Timer CAT SKD</h1>
+  <p class="mute">Lembar jawaban + timer per soal untuk buku <b>Kerjakan &amp; Lulus CPNS 2026</b>. Soal tetap dikerjakan di buku; isi jawabannya di sini.</p>
+  <div id="resume" class="card hide" style="margin:12px 0"></div>
+  <h2>Tryout dari buku (dinilai otomatis)</h2>
+  <div class="grid" id="modes"></div>
+  <h2>Latihan bebas (tanpa kunci)</h2>
+  <div class="card">
+    <div class="grid">
+      <label class="f">Preset<select id="fPreset"></select></label>
+      <label class="f">Jumlah soal<input id="fN" type="number" min="1" max="200" value="20" inputmode="numeric"></label>
+      <label class="f">Waktu total (menit)<input id="fMin" type="number" min="1" max="300" value="20" inputmode="numeric"></label>
+      <label class="f">Target per soal (detik)<input id="fT" type="number" min="5" max="600" value="54" inputmode="numeric"></label>
+    </div>
+    <div class="row" style="margin-top:12px"><button class="pri" id="fStart">Mulai latihan</button><span class="mute">Hasilnya: waktu per soal dan soal yang terlalu lama.</span></div>
+  </div>
+  <h2>Riwayat</h2>
+  <div id="hist" class="card"></div>
+  <p class="mute" style="margin-top:16px">Pintasan keyboard saat ujian: A–E atau 1–5 menjawab, ← → pindah soal, R tandai ragu, Spasi jeda, M bunyi on/off. Bunyi: 1× saat lewat target soal, 2× saat lewat 60 detik, 2× sisa 10 &amp; 5 menit, 3× sisa 1 menit dan waktu habis (HP juga bergetar). Data hanya disimpan di perangkat ini. <button class="ghost hide" id="install">Pasang aplikasi</button></p>
+</section>
+
+<!-- ================= UJIAN ================= -->
+<section id="exam" class="hide">
+  <div class="top"><div class="in">
+    <div><div class="sm" id="eTitle"></div><div class="clock" id="eClock">00:00</div></div>
+    <div class="sm" id="ePace" style="flex:1"></div>
+    <button id="eSound" aria-label="Bunyi">Bunyi: on</button><button id="ePause">Jeda</button><button id="eFinish">Selesai</button>
+  </div></div>
+  <div class="wrap">
+    <div class="secs" id="eSecs"></div>
+    <div class="qbox">
+      <div class="card">
+        <div class="row" style="justify-content:space-between;align-items:flex-end">
+          <div><div class="mute" id="eSec"></div><div class="qno" id="eNo">1</div></div>
+          <div style="text-align:right"><div class="mute">waktu soal ini</div><div class="qt" id="eQt">0</div></div>
+        </div>
+        <div class="bar" id="eBar"><i></i></div>
+        <div class="row mute" style="justify-content:space-between"><span id="eTarget"></span><span id="eAvg"></span></div>
+        <div class="hint" id="eHint"></div>
+        <div class="opts" id="eOpts"></div>
+        <div class="nav"><button id="ePrev">← Kembali</button><button class="ragu" id="eRagu">Ragu</button><button id="eClear">Hapus</button><button class="pri" id="eNext">Lanjut →</button></div>
+      </div>
+      <div class="card">
+        <div class="row" style="justify-content:space-between"><b>Lembar jawaban</b><span class="mute" id="eCount"></span></div>
+        <div class="sheet" id="eSheet"></div>
+        <div class="legend"><span><i style="background:var(--ice);border-color:var(--blue)"></i>dijawab</span><span><i style="background:var(--warn)"></i>ragu</span><span><i></i>kosong</span><button class="ghost" id="eNextEmpty" style="min-height:32px;padding:0 8px">Ke soal kosong berikutnya</button></div>
+      </div>
+    </div>
+  </div>
+  <div class="paused hide" id="pauseScreen"><div><div class="clock" id="pClock" style="color:var(--ink)"></div><p class="mute">Dijeda. Waktu total dan waktu soal berhenti.</p><button class="pri" id="pResume">Lanjutkan</button></div></div>
+</section>
+
+<!-- ================= HASIL ================= -->
+<section id="result" class="wrap hide"></section>
+
+<dialog id="dlg"><p id="dlgText"></p><div class="row" style="justify-content:flex-end"><button id="dlgNo">Batal</button><button class="pri" id="dlgYes">Ya</button></div></dialog>
+
+<script type="application/json" id="keys">{"skd":[{"twk":[{"a":"D","t":"Jawaban: “Peri Kebangsaan”. Rumusan Yamin diawali Peri Kebangsaan; rumusan Soekarno diawali Kebangsaan Indonesia (jangan tertukar)."},{"a":"E","t":"Jawaban: Soekarno, yang memimpin Panitia Sembilan dan PPKI. Ketua BPUPKI adalah Radjiman, bukan Soekarno."},{"a":"C","t":"Jawaban: nilai dasar, yaitu kelima sila yang tetap. Turunannya: nilai instrumental (UU, kebijakan) dan nilai praksis (perilaku)."},{"a":"C","t":"Jawaban: pohon beringin. Urutan lambang: bintang, rantai, beringin, banteng, padi-kapas."},{"a":"C","t":"Jawaban: mengutamakan persatuan. Sila pertama diubah pada 18 Agustus 1945 demi persatuan seluruh bangsa."},{"a":"D","t":"Jawaban: “dilaksanakan menurut UUD”. Opsi “dilakukan sepenuhnya oleh MPR” adalah bunyi lama sebelum amandemen, jadi salah."},{"a":"D","t":"Jawaban: hal ihwal kegentingan yang memaksa (Pasal 22). Perppu itu harus disetujui DPR pada persidangan berikutnya."},{"a":"D","t":"Jawaban: BPK (Pasal 23E), lembaga negara. BPKP adalah pengecoh: lembaga pemerintah di bawah Presiden, bukan lembaga negara."},{"a":"C","t":"Jawaban: mengikuti pendidikan dasar, dan pemerintah wajib membiayainya. Ayat (1) tentang hak pendidikan; ayat (4) anggaran minimal 20%."},{"a":"B","t":"Pasal 37: usul diajukan minimal 1/3 anggota MPR; sidang dihadiri 2/3; putusan disetujui 50% + 1 anggota. Soal ini menanyakan usul, jadi 1/3."},{"a":"D","t":"Jawaban: hak angket, yaitu menyelidiki. Interpelasi hanya meminta keterangan."},{"a":"C","t":"Jawaban: Pasal 18 ayat (6), hak menetapkan perda. Pasal 18B ayat (2) berbeda: tentang masyarakat hukum adat."},{"a":"A","t":"Jawaban: pendidikan dan kebudayaan. Budi Utomo baru bergerak di bidang politik belakangan."},{"a":"B","t":"Jawaban: “menjunjung bahasa persatuan, bahasa Indonesia”. Ikrar ketiga memakai kata “menjunjung”, bukan “berbahasa satu”."},{"a":"A","t":"Jawaban: festival lintas suku dengan ikrar persatuan. Opsi ini memuat paling banyak sikap kunci 2026: cinta tanah air, hargai keragaman, jaga persatuan."},{"a":"B","t":"Hak beribadah dijamin Pasal 29 ayat (2) dan tidak ditentukan suara mayoritas. Pilih opsi yang melindungi hak itu sambil berdialog."},{"a":"A","t":"Jawaban: pelanggaran wilayah oleh kapal perang asing, karena melibatkan kekuatan bersenjata. Itulah ciri ancaman militer."},{"a":"E","t":"Vendor sedang ikut pengadaan, jadi ada konflik kepentingan. Tolak dengan sopan dan laporkan ke pengendali gratifikasi."},{"a":"B","t":"Jawaban: menolak suap, menolak bahan di bawah standar, dan melapor. Keselamatan anak penerima makanan paling utama."},{"a":"A","t":"Jawaban: integritas. Kuncinya kata dan tindakan selaras, juga saat tidak diawasi. “Takut sanksi” dan “loyal pada atasan” bukan inti integritas."},{"a":"C","t":"Jawaban: bekerja profesional dan jujur. Bela negara bagi ASN dilakukan lewat tugas profesinya, bukan dengan senjata."},{"a":"C","t":"Jawaban: UU 23/2019 (pengelolaan sumber daya nasional untuk pertahanan, termasuk Komcad). UU 34/2004 tentang TNI; UU 2/2002 tentang Polri."},{"a":"D","t":"Jawaban: Pasal 30 ayat (1), tentang pertahanan dan keamanan. Pasal 27 ayat (3) berbeda: tentang pembelaan negara."},{"a":"E","t":"Jawaban: kuitansi. Bentuk baku lain yang sering diuji: risiko, apotek, analisis, silakan."},{"a":"C","t":"Koma dipakai setelah anak kalimat yang mendahului induk kalimat; jika anak kalimat di belakang, tanpa koma."},{"a":"B","t":"Jawaban: “Para hadirin sekalian …”, karena berlebihan (pleonasme): “para” dan “sekalian” sama-sama menyatakan jamak."},{"a":"B","t":"Paragraf deduktif: gagasan utama ada di kalimat pertama; kalimat lain hanya rincian."},{"a":"D","t":"Jawaban: delapan. “Asta” berarti delapan."},{"a":"E","t":"Jawaban: Badan Gizi Nasional (Perpres 83/2024). Bapanas mengurus ketersediaan dan harga pangan; BPOM mengawasi produk."},{"a":"A","t":"Tujuan SPBE (Perpres 95/2018): tata kelola pemerintahan yang bersih, efektif, transparan, akuntabel, dan layanan publik yang berkualitas."}],"tiu":[{"a":"E","t":"Jawaban: “cenderung memangkas”, sesuai tiga data. “Pasti” untuk semua puskesmas melampaui data; jumlah petugas tidak berubah."},{"a":"B","t":"Jawaban: logam cenderung memuai saat dipanaskan. “Semua benda padat” terlalu luas; “perak paling besar” tidak ada datanya."},{"a":"E","t":"Jawaban: konsumen cenderung beralih ke cabai olahan. Membalik sebab-akibat atau memastikan pasar lain sama melampaui data."},{"a":"A","t":"Jawaban: perbaikan saluran kemungkinan mencegah genangan. Data D yang berbeda menunjuk penyebabnya; opsi lain bertentangan dengan data."},{"a":"C","t":"Semua ASN wajib netral; sebagian peserta adalah ASN. Jadi sebagian peserta pelatihan wajib menjaga netralitas."},{"a":"C","t":"Modus tollens: kultur tidak mati (bagian “maka” tidak terjadi), jadi suhu tidak lebih dari 40 °C."},{"a":"D","t":"“Semua yang lolos uji boleh diedarkan” sama dengan “jika lolos, boleh diedarkan”. X tidak boleh diedarkan, jadi X tidak lolos uji."},{"a":"D","t":"Kedua premis memakai “sebagian”, jadi tidak ada simpulan yang pasti."},{"a":"C","t":"B di urutan 3. A sebelum B tetapi bukan pertama, jadi A di 2. D lalu E harus berurutan, hanya muat di 4–5. Sisa urutan 1 untuk C."},{"a":"B","t":"Urutan nilai dari tertinggi: Wulan, Sari, Tia, Umi, Vera. Jadi Sari di urutan kedua."},{"a":"D","t":"Kursi searah jarum jam: F 1, G 2, I 4, H 5. Tetangga F adalah kursi 2 dan 6, jadi K tidak di 6: K di 3, J di 6. Kiri F adalah J."},{"a":"D","t":"Q Selasa, jadi P Senin. T Jumat. Sisa Rabu dan Kamis untuk S lalu R, jadi R hari Kamis."},{"a":"C","t":"√0,0144 = 0,12 (karena 12² = 144) dan 0,3² = 0,09. Jumlahnya 0,21."},{"a":"C","t":"2/5 = 0,4; jadi 0,4 + 0,35 = 0,75 = 3/4. Lalu 3/4 × 120 = 90."},{"a":"C","t":"15% × 360 = 54 dan 3/4 × 72 = 54. Jumlahnya 108."},{"a":"C","t":"Selisihnya +3, +6, +9, +12. Berikutnya +15, jadi 35 + 15 = 50."},{"a":"D","t":"Selisihnya 1, 4, 9, 16 (bilangan kuadrat). Berikutnya +25, jadi 33 + 25 = 58."},{"a":"B","t":"Polanya bergantian ×3 lalu −2. Suku terakhir 30 baru dikali 3, jadi berikutnya 30 − 2 = 28."},{"a":"D","t":"Huruf ke angka: 1, 4, 8, 13. Selisih +3, +4, +5; berikutnya +6 menjadi 19, yaitu huruf S."},{"a":"C","t":"P = 3/8 × 640 = 240 dan Q = 60% × 400 = 240. Jadi P = Q."},{"a":"A","t":"P = 0,25 dan Q = (1/4)² = 0,0625. P empat kali Q (bukan dua kali), jadi jawabannya P > Q."},{"a":"E","t":"Uji nilai: x = 0,5 membuat P > Q, sedangkan x = 2 membuat P < Q. Hasilnya berubah, jadi tidak dapat ditentukan."},{"a":"B","t":"Kalikan persamaan kedua dengan 2: 4 buku + 2 pena = 54.000. Selisihnya dengan 57.000 adalah 1 pena, yaitu 3.000."},{"a":"C","t":"Waktu bersama = (4 × 12) ÷ (4 + 12) = 48 ÷ 16 = 3 jam."},{"a":"C","t":"Modal per kg = 700.000 ÷ 50 = 14.000. Untung per kg 2.100, jadi 2.100 ÷ 14.000 = 15%."},{"a":"B","t":"Alkohol: 20% × 300 = 60 mL dan 45% × 200 = 90 mL, total 150 mL dari 500 mL. Kadarnya 30%."},{"a":"A","t":"Ikuti ujung panah saja: tiap langkah berputar 90° searah jarum jam. Hitung 1 langkah lagi dari gambar ke-4."},{"a":"C","t":"Ada dua aturan: jumlah titik bertambah 1 tiap gambar (jadi 5), dan kotak kecil pindah satu sudut searah jarum jam. Pilih opsi yang memenuhi keduanya."},{"a":"A","t":"Dua aturan: jumlah sisi bertambah 1 (3, 4, 5, 6, lalu 7) dan warna berselang hitam-putih. Gambar berikutnya segi-7 hitam."},{"a":"B","t":"Dari A ke B, gambar diputar 90° searah jarum jam dan warnanya tetap. Putar C dengan cara yang sama, lalu cek warna dan posisi titik."},{"a":"D","t":"Dari A ke B, bangun luar dan dalam bertukar tempat dan warnanya ikut bertukar. Untuk C: lingkaran di luar (hitam), segitiga di dalam (putih)."},{"a":"B","t":"Dari A ke B, sisi bangun bertambah 1 dan titik berkurang 1. C punya 5 sisi dan 5 titik, jadi jawabannya 6 sisi dengan 4 titik."},{"a":"B","t":"Tiap baris dan kolom memuat 3 bangun dan 3 jumlah titik yang berbeda. Yang belum ada di baris 3 dan kolom 3: persegi dengan 4 titik."},{"a":"E","t":"Kolom 3 memuat garis dari kolom 1 dan 2, tetapi garis yang ada di keduanya hilang. Cek di baris 1 dan 2, lalu terapkan ke baris 3."},{"a":"A","t":"Dua aturan: dalam satu baris bangun tetap dan titik bertambah 1; posisi kotak kecil mengikuti kolom. Jawaban: lingkaran, 4 titik, kotak seperti kolom 3."}],"tkp":[{"a":"C","t":"Skor 5: mengantar warga dan memastikan berkasnya diterima. Hanya mengantar: 4. Hanya menunjuk arah: 3.","s":[3,4,5,2,1]},{"a":"B","t":"Skor 5: membantu warga saat itu dan mengusulkan daftar syarat seragam agar tidak terulang. Membantu tanpa perbaikan sistem: 4.","s":[4,5,3,2,1]},{"a":"E","t":"Skor 5: ikut melayani antrean sebelah sesuai kewenangan, lalu mengusulkan jadwal istirahat bergilir. Hanya mempercepat loket sendiri: 4.","s":[1,4,3,2,5]},{"a":"A","t":"Skor 5: melayani langsung lewat tulisan atau gambar sampai selesai. Menyuruh menunggu rekan yang paham bahasa isyarat: 4.","s":[5,4,3,2,1]},{"a":"D","t":"Skor 5: tetap ikut aturan jam layanan, tetapi menawarkan jalur resmi lain (daring atau jadwal temu). Hanya meminta datang lagi: 4.","s":[2,4,3,5,1]},{"a":"B","t":"Skor 5: analisis penyebab bersama tim, susun perbaikan, lalu pantau hasilnya. Langsung minta tambah petugas: 4.","s":[4,5,3,2,1]},{"a":"B","t":"Skor 5: tenang, mendengar, menjelaskan alasan dengan bahasa sederhana, dan menunjukkan jalan keluar. Tanpa jalan keluar: 4.","s":[4,5,3,2,1]},{"a":"D","t":"Skor 5: menolak uang, menjelaskan layanan tanpa biaya tambahan, dan memproses sesuai antrean. Hanya menolak: 4.","s":[2,4,3,5,1]},{"a":"B","t":"Skor 5: mengajak unit lain berkoordinasi dan menyatukan program. Hanya melapor ke atasan: 4.","s":[4,5,3,2,1]},{"a":"D","t":"Skor 5: proaktif memperkenalkan diri, bertanya, dan ikut kegiatan tim. Hanya berkenalan dengan atasan dan rekan terdekat: 4.","s":[2,4,3,5,1]},{"a":"A","t":"Skor 5: menyepakati jadwal dan narahubung, mengingatkan berkala, menawarkan bantuan. Hanya mengirim surat pengingat: 4.","s":[5,4,3,2,1]},{"a":"E","t":"Skor 5: mengarahkan rapat ke tujuan bersama dan menyusun kesepakatan tugas. Hanya membela pandangan unit sendiri: 4.","s":[1,4,3,2,5]},{"a":"A","t":"Skor 5: menolak dengan sopan, menjelaskan aturan, dan menawarkan informasi resmi nanti. Aturan dan hubungan baik sama-sama terjaga.","s":[5,4,3,2,1]},{"a":"E","t":"Skor 5: langsung menghubungi rekan divisi lain dan menyepakati kerja sama sepengetahuan atasan. Meminta atasan yang menghubungi: 4.","s":[1,4,3,2,5]},{"a":"C","t":"Skor 5: mengusulkan kerja sama resmi dengan perjanjian yang melindungi data. Hanya meneruskan undangan ke atasan: 4.","s":[3,4,5,2,1]},{"a":"D","t":"Skor 5: mengajak bicara, mencari tahu kendalanya, lalu menyesuaikan tugas. Hanya mengingatkan tenggat: 4.","s":[2,4,3,5,1]},{"a":"A","t":"Skor 5: menghormati tradisi sambil menyesuaikan jadwal bersama tokoh setempat. Ikut sebentar lalu pergi: 4.","s":[5,4,3,2,1]},{"a":"D","t":"Skor 5: hadir dan menghormati acara sesuai batas keyakinan sendiri. Hadir sebentar saja: 4.","s":[2,4,3,5,1]},{"a":"A","t":"Skor 5: mengajak forum menilai ide berdasarkan data dan manfaatnya. Sekadar mendukung pegawai muda: 4.","s":[5,4,3,2,1]},{"a":"A","t":"Skor 5: mengenali kekuatan tiap anggota, menyepakati cara kerja, dan memberi ruang perbedaan. Menyeragamkan aturan saja: 4.","s":[5,4,3,2,1]},{"a":"E","t":"Skor 5: menjelaskan sistem kerja dan mendampingi sampai ia mandiri. Hanya memberi dokumen panduan: 4.","s":[1,4,3,2,5]},{"a":"E","t":"Skor 5: berdialog dengan warga, mendengar kekhawatiran, dan mencari desain yang disepakati. Hanya sosialisasi satu arah: 4.","s":[1,4,3,2,5]},{"a":"B","t":"Skor 5: menegur yang mengejek dan mengajak tim saling menghargai. Hanya menghibur korban: 4.","s":[4,5,3,2,1]},{"a":"B","t":"Skor 5: membuat panduan bergambar dan membantu warga mencoba langsung. Hanya menjawab warga yang bertanya: 4.","s":[4,5,3,2,1]},{"a":"A","t":"Skor 5: putus jaringan agar virus tidak menyebar, lapor ke tim TI, pastikan ada cadangan data. Hanya melapor: 4.","s":[5,4,3,2,1]},{"a":"A","t":"Skor 5: belajar sendiri, membuat versi awal, lalu meminta masukan. Meminta diajari rekan dulu: 4.","s":[5,4,3,2,1]},{"a":"C","t":"Skor 5: segera membatasi akses sesuai kewenangan dan melapor ke pengelola data. Hanya melapor: 4.","s":[3,4,5,2,1]},{"a":"B","t":"Skor 5: mengusulkan rapat daring dan ikut menyiapkan teknisnya. Hanya mengusulkan: 4.","s":[4,5,3,2,1]},{"a":"D","t":"Skor 5: mengingatkan, meminta video dihapus, dan membagikan informasi resmi beserta sumbernya. Hanya mengingatkan: 4.","s":[2,4,3,5,1]},{"a":"D","t":"Skor 5: cepat mempelajari fitur baru lalu berbagi catatan ke rekan. Belajar untuk diri sendiri saja: 4.","s":[2,4,3,5,1]},{"a":"D","t":"Skor 5: memperbaiki alur kerja agar lebih efisien dan memantau capaian. Hanya menambah jam kerja: 4.","s":[2,4,3,5,1]},{"a":"E","t":"Skor 5: segera memberi tahu atasan, menyusun rencana, dan membantu bagian yang tertinggal. Membantu tanpa memberi tahu: 4.","s":[1,4,3,2,5]},{"a":"B","t":"Skor 5: mengambil kesempatan belajar setelah menyiapkan serah terima tugas dengan rapi. Hanya meminta izin: 4.","s":[4,5,3,2,1]},{"a":"C","t":"Skor 5: menguji cara baru, mengukur hasilnya, lalu mengusulkannya untuk tim. Mengusulkan tanpa bukti: 4.","s":[3,4,5,2,1]},{"a":"C","t":"Skor 5: membuat catatan serah terima dan memastikan pengganti paham sebelum berangkat. Sekadar meminta rekan menggantikan: 4.","s":[3,4,5,2,1]},{"a":"C","t":"Skor 5: membantu tim lain sambil memastikan tugas utama tetap terkendali. Menunggu tugas utama selesai dulu: 4.","s":[3,4,5,2,1]},{"a":"C","t":"Skor 5: berani memutuskan sesuai kewenangan dan aturan, lalu melapor ke atasan. Bertanya ke senior dulu: 4.","s":[3,4,5,2,1]},{"a":"B","t":"Skor 5: mencari cara meningkatkan kualitas kerja dan ikut pengembangan kompetensi. Meminta tugas baru ke atasan: 4.","s":[4,5,3,2,1]},{"a":"D","t":"Skor 5: menyampaikan keberatan dengan santun lewat panitia dan melapor ke pimpinan. Keberatan tanpa melapor: 4.","s":[2,4,3,5,1]},{"a":"E","t":"Skor 5: bicara dengan orang tuanya, mengajak anak berdialog, dan melapor bila perlu. Hanya memberi tahu orang tua: 4.","s":[1,4,3,2,5]},{"a":"E","t":"Skor 5: tidak ikut menyebarkan, melapor ke platform, dan melapor ke kanal aduan resmi. Hanya melapor ke platform: 4.","s":[1,4,3,2,5]},{"a":"C","t":"Skor 5: mengajak berdiskusi santun soal toleransi dan berkoordinasi dengan atasan. Hanya menasihati pribadi: 4.","s":[3,4,5,2,1]},{"a":"C","t":"Skor 5: menolak, mengecek legalitas kelompok dari sumber resmi, dan melapor bila mencurigakan. Hanya menolak: 4.","s":[3,4,5,2,1]},{"a":"E","t":"Skor 5: meluruskan bahwa radikalisme tidak identik dengan agama tertentu, dan mengajak menilai dari fakta. Hanya tidak setuju: 4.","s":[1,4,3,2,5]},{"a":"A","t":"Skor 5: mengamankan selebaran, melapor ke pimpinan/pengelola, dan mendukung tindak lanjut. Hanya melapor ke pengelola gedung: 4.","s":[5,4,3,2,1]}]},{"twk":[{"a":"D","t":"Soal “kecuali”: cari yang bukan hasil sidang 18 Agustus. Pembentukan 8 provinsi terjadi di sidang 19 Agustus, jadi itulah jawabannya."},{"a":"A","t":"Pancasila sebagai pandangan hidup berarti pedoman sikap dan perilaku sehari-hari. Sebagai dasar negara, ia menjadi dasar penyelenggaraan negara."},{"a":"A","t":"Jawaban: tarif sama dan terjangkau bagi semua. Sila kelima (keadilan sosial) berarti layanan merata untuk semua orang."},{"a":"B","t":"Jawaban: Kebangsaan Indonesia. Urutan rumusan Soekarno: Kebangsaan, Internasionalisme, Mufakat, Kesejahteraan, Ketuhanan."},{"a":"C","t":"Ideologi terbuka nilainya digali dari masyarakat dan bisa berkembang. Ideologi tertutup dipaksakan oleh penguasa."},{"a":"E","t":"Pasal 7A–7B: DPR mengusulkan, MK memutus pelanggarannya, baru MPR memberhentikan. Jadi harus didahului putusan MK."},{"a":"C","t":"Jawaban: otonomi daerah, hubungan pusat-daerah, dan sumber daya alam. Itulah bidang RUU yang boleh diajukan DPD (Pasal 22D ayat 1)."},{"a":"C","t":"Jawaban: menguji peraturan di bawah UU terhadap UU (wewenang MA). MK menguji UU terhadap UUD."},{"a":"D","t":"Pasal 28J: setiap orang wajib menghormati HAM orang lain, dan kebebasannya dapat dibatasi dengan undang-undang."},{"a":"C","t":"Jawaban: amandemen ketiga (2001), yang melahirkan DPD, MK, KY, dan pemilihan presiden secara langsung."},{"a":"B","t":"Jawaban: fungsi anggaran. Pasal 20A menyebut tiga fungsi DPR: legislasi, anggaran, pengawasan; membahas APBN termasuk anggaran."},{"a":"B","t":"Jawaban: pengakuan masyarakat hukum adat, yaitu Pasal 18B ayat (2). Ayat (1)-nya tentang daerah khusus dan istimewa."},{"a":"E","t":"Jawaban: membina mutu dan mempromosikan produk lokal. Cinta tanah air tanpa menutup diri; melarang atau menyebar isu bukan sikap nasionalis."},{"a":"C","t":"Bhinneka Tunggal Ika berarti berbeda-beda tetapi tetap satu: menghargai keberagaman sambil menjaga persatuan."},{"a":"A","t":"Otonomi daerah tetap berada di dalam NKRI, tujuannya mendekatkan pelayanan dan mempercepat kesejahteraan."},{"a":"B","t":"Jawaban: memadukan ancaman militer dan nonmiliter secara bersamaan. Itulah arti ancaman hibrida."},{"a":"D","t":"Meremehkan produk sendiri tanpa alasan kualitas menunjukkan lunturnya nasionalisme dan cinta tanah air."},{"a":"C","t":"Jawaban: menolak dengan sopan, menjelaskan risikonya, dan menawarkan solusi jujur. Melapor ke media bukan langkah pertama."},{"a":"C","t":"Gratifikasi terkait jabatan dianggap suap (Pasal 12B), kecuali dilaporkan ke KPK paling lambat 30 hari kerja (Pasal 12C)."},{"a":"A","t":"Jawaban: kedaulatan, keutuhan wilayah, dan keselamatan bangsa (Pasal 1 UU 23/2019). Opsi lain terlalu sempit atau partisan."},{"a":"E","t":"Rela berkorban berarti menyerahkan waktu, tenaga, atau pikiran untuk kepentingan bersama, misalnya menunda urusan pribadi saat darurat."},{"a":"D","t":"Bela negara di ranah siber: segera lapor ke jalur resmi, bantu amankan sistem, dan jangan menyebarkan datanya."},{"a":"D","t":"Jawaban: standardisasi. Kata dasarnya “standard”, ditambah akhiran -isasi, jadi huruf d tetap ada."},{"a":"B","t":"Bilangan di awal kalimat ditulis dengan huruf."},{"a":"A","t":"Kalimat itu ambigu karena tidak jelas siapa yang baru: istrinya atau pejabatnya."},{"a":"E","t":"Huruf miring: istilah asing/daerah, judul buku/surat kabar, penegasan. Nama tempat & jabatan tidak dimiringkan."},{"a":"E","t":"Simpulan harus didukung semua kalimat; opsi “selalu/pasti” biasanya salah."},{"a":"C","t":"Jawaban: UU 2/2024 (Daerah Khusus Jakarta). UU 3/2022 jo. UU 21/2023 tentang IKN; UU 29/2007 aturan lama DKI."},{"a":"B","t":"Hilirisasi berarti bahan mentah diolah di dalam negeri sehingga nilai tambahnya dinikmati di Indonesia."},{"a":"A","t":"Penganekaragaman pangan berarti konsumsi beragam, bergizi, dan memakai pangan lokal, agar tidak bergantung pada satu pangan pokok."}],"tiu":[{"a":"B","t":"Jawaban: pelatihan cenderung mempercepat. Peserta dipilih acak, jadi dugaan “sudah pintar sejak awal” lemah; “semua pelatihan” terlalu luas."},{"a":"B","t":"Jawaban: tanaman tanpa air cenderung layu. Jenis dan pot berbeda tetapi hasilnya sama, jadi faktor bersamanya adalah tidak disiram."},{"a":"C","t":"Jawaban: latihan rutin kemungkinan membantu. Empat contoh belum cukup untuk kata “pasti”; opsi lain tidak didukung data."},{"a":"D","t":"Jawaban: pola 12 bulan berulang, jadi perkiraan terkuat mengikuti pola yang sama. “Tidak dapat diperkirakan” mengabaikan data."},{"a":"D","t":"Produk X tanpa izin edar, dan produk tanpa izin tidak boleh dijual di apotek. Jadi X tidak boleh di apotek. Soal toko lain tidak dibahas premis."},{"a":"C","t":"Rantai: target tercapai → bonus → semangat naik. Semangat tidak naik, jadi bonus tidak ada, jadi target tidak tercapai."},{"a":"E","t":"Jawaban: tidak dapat disimpulkan. Kata “teliti” di premis kedua tidak mengikat kelompok peneliti, jadi kesabaran peneliti tidak diketahui."},{"a":"C","t":"Ingkaran “semua … memenuhi” adalah “ada (sebagian) … yang tidak memenuhi”."},{"a":"D","t":"Baris belakang: O kursi 1, L kursi 2, M kursi 3. P berhadapan dengan M (depan 3), jadi N di depan kursi 1, berhadapan dengan O."},{"a":"D","t":"S di 4, R di 3. U tidak di 1, dan jika U di 2 ia bersebelahan dengan Q. Jadi U pasti di 5 (paling atas); Q dan T bisa bertukar di 1–2."},{"a":"B","t":"C–E tidak bisa Jumat–Sabtu karena B butuh salah satunya. Jadi C Selasa, E Rabu, D Jumat (bukan Sabtu), dan B Sabtu."},{"a":"D","t":"Anggap umur Budi 0: Ani +3, Cici −2, Dodi = Cici + 4 = +2. Urutan dari tertua: Ani, Dodi, Budi, Cici."},{"a":"C","t":"1,25 × 0,48 = 5/4 × 0,48 = 0,6 dan 2,4 ÷ 0,6 = 4. Jumlahnya 4,6."},{"a":"C","t":"7/8 − 0,5 = 3/8, dan 3/8 × 64 = 24. Ditambah 25% × 36 = 9, jadi 33."},{"a":"C","t":"3x − 7 = 2x + 5 menghasilkan x = 12. Jadi 2x + 1 = 25."},{"a":"C","t":"Polanya ×2 lalu +1: 47 × 2 + 1 = 95."},{"a":"E","t":"Deret bilangan kuadrat (1, 4, 9, 16, 25, 36, 49) yang angka dua digitnya dibalik: 16 jadi 61, 25 jadi 52, 36 jadi 63, 49 jadi 94."},{"a":"D","t":"Polanya bergantian +4 lalu −1. Suku terakhir 12 didapat dari −1, jadi berikutnya +4: 16."},{"a":"C","t":"Huruf ke angka: 2, 4, 7, 11, 16. Selisih +2, +3, +4, +5; berikutnya +6 menjadi 22, yaitu huruf V."},{"a":"B","t":"Kali silang: 13 × 14 = 182 dan 17 × 11 = 187. Karena 182 < 187, P < Q."},{"a":"B","t":"Naik 10% lalu turun 10%: 1,1 × 0,9 = 0,99. Harga akhir Rp99.000, lebih kecil dari Q, jadi P < Q."},{"a":"E","t":"Jika a = b = 5, P = 25 = Q. Jika a = 4, b = 6, P = 24 < Q. Hasilnya berubah, jadi tidak dapat ditentukan."},{"a":"D","t":"Total awal 8 × 75 = 600. Total sisa 7 × 74 = 518. Nilai peserta yang keluar = 600 − 518 = 82."},{"a":"D","t":"Bersama per hari 1/12 + 1/18 = 5/36; 3 hari = 5/12. Sisa 7/12 dikerjakan A (1/12 per hari): 7 hari."},{"a":"B","t":"Saling mendekat, jadi kecepatan dijumlahkan: 60 + 50 = 110 km/jam. Waktu bertemu = 220 ÷ 110 = 2 jam."},{"a":"C","t":"Dua diskon: 0,8 × 0,85 = 0,68 dari harga awal. Harga awal = 340.000 ÷ 0,68 = 500.000."},{"a":"A","t":"Ikuti ujung panah saja: tiap langkah berputar 45° berlawanan arah jarum jam. Hitung 1 langkah lagi dari gambar ke-4."},{"a":"B","t":"Ada dua aturan: jumlah titik bertambah 1 tiap gambar (jadi 6), dan kotak kecil pindah satu sudut berlawanan arah jarum jam. Pilih opsi yang memenuhi keduanya."},{"a":"E","t":"Ikuti ujung panah saja: tiap langkah berputar 135° searah jarum jam. Hitung 1 langkah lagi dari gambar ke-4."},{"a":"C","t":"Dari A ke B, gambar diputar 90° berlawanan arah jarum jam dan warnanya tetap. Putar C dengan cara yang sama, lalu cek warna dan posisi titik."},{"a":"A","t":"Dari A ke B, bangun luar dan dalam bertukar tempat dan warnanya ikut bertukar. Untuk C: persegi di luar (hitam), segi-5 di dalam (putih)."},{"a":"A","t":"Dari A ke B, sisi bangun bertambah 1 dan titik berkurang 1. C punya 6 sisi dan 3 titik, jadi jawabannya 7 sisi dengan 2 titik."},{"a":"E","t":"Tiap baris dan kolom memuat 3 bangun dan 3 warna yang berbeda. Yang belum ada di baris 3 dan kolom 3: lingkaran berwarna biru muda."},{"a":"B","t":"Dua aturan: dalam satu baris bangun tetap dan titik bertambah 1; posisi kotak kecil mengikuti kolom. Jawaban: lingkaran, 4 titik, kotak seperti kolom 3."},{"a":"A","t":"Kolom 3 memuat garis dari kolom 1 dan 2, tetapi garis yang ada di keduanya hilang. Cek di baris 1 dan 2, lalu terapkan ke baris 3."}],"tkp":[{"a":"A","t":"Skor 5: menenangkan warga, mengurutkan ulang secara terbuka sesuai waktu datang, dan melapor ke tim TI. Tanpa keterbukaan: 4.","s":[5,4,3,2,1]},{"a":"C","t":"Skor 5: menolak demi perlindungan data pribadi dan menjelaskan syarat surat kuasa resmi. Menolak tanpa memberi jalan resmi: 4.","s":[3,4,5,2,1]},{"a":"A","t":"Skor 5: mencatat, meneruskan ke instansi berwenang, dan memberi nomor pengaduan untuk dipantau. Hanya memberi kontak: 4.","s":[5,4,3,2,1]},{"a":"D","t":"Skor 5: membacakan, membantu mengisi sesuai keterangan warga, lalu meminta persetujuannya. Menyerahkan ke keluarga: 4.","s":[2,4,3,5,1]},{"a":"E","t":"Skor 5: menyosialisasikan aturan baru secara luas sebelum berlaku dan membantu warga yang telanjur datang. Hanya pengumuman di loket: 4.","s":[1,4,3,2,5]},{"a":"D","t":"Skor 5: berkoordinasi membuka loket tambahan dan mengatur antrean secara adil. Hanya bekerja lebih cepat: 4.","s":[2,4,3,5,1]},{"a":"E","t":"Skor 5: membantu lansia memfotokopi di kantor sesuai prosedur agar langsung diproses. Hanya menunjukkan tempatnya: 4.","s":[1,4,3,2,5]},{"a":"B","t":"Skor 5: berterima kasih dan membagikan praktik baik agar menjadi standar tim. Hanya mempertahankan layanan sendiri: 4.","s":[4,5,3,2,1]},{"a":"B","t":"Skor 5: datang langsung secara resmi, memperkenalkan program, dan menyepakati narahubung. Hanya mengirim surat: 4.","s":[4,5,3,2,1]},{"a":"C","t":"Skor 5: membicarakan pembagian tugas secara terbuka dengan rekan itu. Meminta ketua tim yang menegaskan: 4.","s":[3,4,5,2,1]},{"a":"E","t":"Skor 5: menyelesaikan laporan lebih awal atau menggeser jadwal agar keduanya terlaksana. Meminta perpanjangan tenggat: 4.","s":[1,4,3,2,5]},{"a":"E","t":"Skor 5: membantu cepat tetapi tetap sesuai prosedur, misalnya dengan nota dinas elektronik singkat. Menunggu surat resmi: 4.","s":[1,4,3,2,5]},{"a":"A","t":"Skor 5: menyepakati tujuan, jadwal, dan peran sejak awal, lalu menjaga komunikasi rutin. Sekadar mengikuti cara konsultan: 4.","s":[5,4,3,2,1]},{"a":"E","t":"Skor 5: menyusun kajian singkat manfaatnya lalu mengusulkan lewat atasan. Menyampaikan ide tanpa kajian: 4.","s":[1,4,3,2,5]},{"a":"A","t":"Skor 5: memfasilitasi pertemuan kedua instansi agar warga mendapat kepastian. Hanya melapor ke atasan: 4.","s":[5,4,3,2,1]},{"a":"D","t":"Skor 5: menolak dengan sopan, menjelaskan prosedur, dan memproses seperti pemohon lain. Relasi tidak boleh mengalahkan aturan.","s":[2,4,3,5,1]},{"a":"C","t":"Skor 5: bahasa Indonesia sederhana, belajar sapaan setempat, dan melibatkan tokoh warga. Hanya bahasa sederhana: 4.","s":[3,4,5,2,1]},{"a":"C","t":"Skor 5: menyesuaikan acara (misalnya paket makanan dibawa pulang) agar semua bisa ikut. Hanya memaklumi ia tidak makan: 4.","s":[3,4,5,2,1]},{"a":"C","t":"Skor 5: memberi giliran bicara di rapat dan menghargai setiap masukan. Mengajak bicara setelah rapat: 4.","s":[3,4,5,2,1]},{"a":"E","t":"Skor 5: berdialog dengan tetua adat dan menyepakati cara atau lokasi sampling. Hanya menjelaskan manfaat: 4.","s":[1,4,3,2,5]},{"a":"A","t":"Skor 5: meminta maaf dengan tulus dan lebih berhati-hati ke depan. Minta maaf saja tanpa perubahan sikap: 4.","s":[5,4,3,2,1]},{"a":"B","t":"Skor 5: bersedia menjadi panitia dan membantu sesuai kemampuan. Hanya hadir dan mendukung: 4.","s":[4,5,3,2,1]},{"a":"C","t":"Skor 5: beradaptasi sambil tetap disiplin dan memberi contoh kerja yang baik. Akrab dan mengamati dulu: 4.","s":[3,4,5,2,1]},{"a":"B","t":"Skor 5: membantu pejabat memakai tanda tangan elektronik dan membuat panduan singkat. Tetap menyiapkan versi cetak: 4.","s":[4,5,3,2,1]},{"a":"D","t":"Skor 5: segera lapor ke tim TI lewat kanal resmi tanpa menyebarkan detail celahnya. Hanya memberi tahu atasan: 4.","s":[2,4,3,5,1]},{"a":"D","t":"Skor 5: menolak aplikasi bajakan dan menawarkan alternatif resmi atau legal. Hanya menolak: 4.","s":[2,4,3,5,1]},{"a":"B","t":"Skor 5: menyusun penyimpanan terpusat dengan penamaan baku dan hak akses, lalu mengajak tim memakainya. Rapikan file sendiri: 4.","s":[4,5,3,2,1]},{"a":"E","t":"Skor 5: menjawab cepat dan santun dari informasi resmi, lalu meneruskan pertanyaan teknis. Hanya menjawab yang diketahui: 4.","s":[1,4,3,2,5]},{"a":"C","t":"Skor 5: lebih dulu mencegah kebocoran data (lapor agar akun dikunci), lalu lapor kehilangan. Hanya lapor ke polisi: 4.","s":[3,4,5,2,1]},{"a":"E","t":"Skor 5: mempelajari alat AI, mengujinya dengan data yang aman, dan memverifikasi hasilnya. Memakai tanpa verifikasi: 4.","s":[1,4,3,2,5]},{"a":"A","t":"Skor 5: tetap patuh pada SOP sambil mengumpulkan data dan mengusulkan revisi. Mengusulkan tanpa data: 4.","s":[5,4,3,2,1]},{"a":"B","t":"Skor 5: meminta umpan balik, menyusun rencana pengembangan diri, dan tetap bekerja optimal. Hanya menerima: 4.","s":[4,5,3,2,1]},{"a":"D","t":"Skor 5: menyerahkan tepat waktu dengan data yang ada, menandai bagian belum lengkap, dan menyampaikan jadwal susulan. Minta tambahan waktu: 4.","s":[2,4,3,5,1]},{"a":"A","t":"Skor 5: menerima tanggung jawab, menyusun rencana, membagi peran, dan meminta arahan bila perlu. Hanya meminta arahan rinci: 4.","s":[5,4,3,2,1]},{"a":"A","t":"Skor 5: berterima kasih, memeriksa ulang, dan segera memperbaiki bila memang salah. Memeriksa tanpa memperbaiki: 4.","s":[5,4,3,2,1]},{"a":"B","t":"Skor 5: menyampaikan bentrokan tugas ke kedua atasan dan menyepakati prioritas. Lembur mengerjakan keduanya: 4.","s":[4,5,3,2,1]},{"a":"A","t":"Skor 5: menolak karena jam kerja adalah kewajiban ASN. Menolak dengan alasan “sibuk” benar tetapi alasannya kurang tepat: 4.","s":[5,4,3,2,1]},{"a":"D","t":"Skor 5: memeriksa prosedur dan alat, mengulang uji bila perlu, lalu melapor apa adanya. Mengulang uji saja: 4.","s":[2,4,3,5,1]},{"a":"C","t":"Skor 5: mengingatkan pribadi, memberi informasi pembanding, dan melapor ke atasan bila berlanjut. Hanya mengingatkan: 4.","s":[3,4,5,2,1]},{"a":"C","t":"Skor 5: melapor ke RT/RW dan aparat keamanan tanpa bertindak sendiri. Hanya melapor ke RT: 4.","s":[3,4,5,2,1]},{"a":"B","t":"Skor 5: mengajak berdialog tentang hukum dan kemanusiaan, lalu memberi tahu pembimbingnya. Hanya menegur: 4.","s":[4,5,3,2,1]},{"a":"E","t":"Skor 5: menolak ajakan dengan santun, menjelaskan dampaknya bagi persatuan, dan melapor ke admin. Hanya menolak: 4.","s":[1,4,3,2,5]},{"a":"D","t":"Skor 5: menolak, mengamankan buku saku itu, dan melapor ke pimpinan. Hanya menolak membagikan: 4.","s":[2,4,3,5,1]},{"a":"D","t":"Skor 5: tidak menyebarkan, mengingatkan bahwa kejahatan tanggung jawab pribadi pelaku, dan merujuk informasi resmi. Diam saja: 4.","s":[2,4,3,5,1]},{"a":"B","t":"Skor 5: mengusulkan penceramah yang menyejukkan dengan alasan yang jelas, sejak tahap persiapan. Hanya keberatan ke ketua: 4.","s":[4,5,3,2,1]}]}],"skb":{"bioproses":[{"a":"C","t":"Waktu ganda = 0,693 ÷ μ = 0,693 ÷ 0,35 ≈ 2 jam."},{"a":"C","t":"Yx/s = biomassa terbentuk ÷ glukosa terpakai = (13 − 1) ÷ (40 − 10) = 12 ÷ 30 = 0,4 g/g."},{"a":"C","t":"Dari 10⁶ ke 10² adalah 4 log. Waktu = 4 × 0,5 = 2 menit."},{"a":"B","t":"Suhu naik 10 °C (tepat satu nilai z), jadi D turun 10 kali: 4 ÷ 10 = 0,4 menit."},{"a":"D","t":"[S] = 6 mM adalah 3 × Km, jadi v = ¾ Vmax = ¾ × 120 = 90 µmol/menit."},{"a":"B","t":"Jika laju dilusi melebihi μmax, sel keluar lebih cepat daripada tumbuh, sehingga tercuci keluar (washout)."},{"a":"D","t":"Jawaban: filtrasi gel, yang memisahkan berdasarkan ukuran molekul."},{"a":"E","t":"Jawaban: fed-batch, yaitu substrat diumpankan bertahap tanpa mengeluarkan kultur."},{"a":"A","t":"Pengadukan memecah gelembung udara menjadi lebih kecil, sehingga koefisien transfer oksigen kLa naik."},{"a":"A","t":"Jawaban: pengeringan beku (liofilisasi). Air dihilangkan dengan sublimasi pada suhu rendah, aman untuk bahan tidak tahan panas."},{"a":"A","t":"Jawaban: fase stasioner, saat metabolit sekunder seperti antibiotik paling banyak dihasilkan."},{"a":"B","t":"1.000 L × 20 g/L = 20.000 g, yaitu 20 kg."},{"a":"C","t":"Jika pemantauan melewati batas kritis, yang dijalankan adalah tindakan koreksi (prinsip ke-5)."},{"a":"C","t":"Jawaban: membentuk tim HACCP, yaitu langkah pertama dari 12 langkah."},{"a":"D","t":"Jawaban: bahaya kimia. Alergen digolongkan sebagai bahaya kimia."},{"a":"E","t":"Jawaban: pemerintah kabupaten/kota. P-IRT diterbitkan pemda; kode MD/ML diterbitkan BPOM."},{"a":"E","t":"Rhodamin B (pewarna tekstil) dilarang; lainnya BTP dengan batas."},{"a":"B","t":"Jawaban: kalibrasi, karena yang dijamin adalah alat ukur."},{"a":"E","t":"Jawaban: recall, yaitu menarik produk dari peredaran."},{"a":"B","t":"Jawaban: CDOB. Huruf D berarti distribusi."},{"a":"C","t":"Jawaban: pH 4,6. Di atas pH itu C. botulinum bisa tumbuh, jadi perlu sterilisasi komersial."},{"a":"B","t":"Jawaban: UU 18/2012. UU 17/2023 tentang Kesehatan; UU 8/1999 tentang Perlindungan Konsumen."},{"a":"C","t":"Beban TSS = 250 × 120 ÷ 1.000 = 30 kg/hari."},{"a":"D","t":"Jawaban: anaerob. Pengolahan tanpa oksigen menghasilkan biogas (metana)."},{"a":"C","t":"Jawaban: klaim turunan, misalnya “Proses menurut klaim 1, di mana suhu 30–35 °C”. Klaim mandiri berdiri sendiri."},{"a":"C","t":"Jawaban: ISO 22000 (keamanan pangan). 14001 lingkungan, 45001 K3, 27001 keamanan informasi."},{"a":"B","t":"Jawaban: gelatin, karena bisa berasal dari babi atau sapi sehingga menjadi titik kritis halal."},{"a":"A","t":"Ketahanan pangan rumah tangga: ada akses ke pangan yang cukup, beragam, bergizi, dan aman."},{"a":"D","t":"Jawaban: tidak dapat diduga sebelumnya (Pasal 7 UU Paten). Kebaruan berbeda: tidak sama dengan teknologi yang sudah diungkap."},{"a":"B","t":"Jawaban: 12 bulan (Konvensi Paris; Pasal 30 UU Paten). 16 bulan adalah batas menyerahkan dokumen prioritas."}],"sistem_informasi":[{"a":"E","t":"32 − 22 = 10, jadi jumlah alamat = 2¹⁰ = 1.024."},{"a":"B","t":"32 − 29 = 3, jadi 2³ = 8 alamat, dikurangi 2 menjadi 6 host."},{"a":"A","t":"Batas mati = 0,5% × 720 jam = 3,6 jam."},{"a":"D","t":"RAID 6: (n − 2) × kapasitas = (5 − 2) × 3 TB = 9 TB."},{"a":"D","t":"Waktu = ukuran ÷ kecepatan = 1.000 megabit ÷ 100 megabit per detik = 10 detik."},{"a":"D","t":"Nilai risiko = kemungkinan × dampak = 2 × 5 = 10."},{"a":"D","t":"Change management mengendalikan perubahan. Bedakan: incident memulihkan layanan; problem mencari akar masalah."},{"a":"A","t":"Jawaban: ISO/IEC 27001. ISO 9001 tentang mutu; ISO 14001 tentang lingkungan."},{"a":"C","t":"1NF atomik; 2NF penuh pada kunci; 3NF tanpa transitif."},{"a":"A","t":"WHERE menyaring baris; HAVING menyaring grup."},{"a":"C","t":"Jawaban: foreign key, kolom yang merujuk primary key tabel lain."},{"a":"D","t":"Jawaban: DNS, yang mengubah nama domain menjadi alamat IP. DHCP membagikan alamat IP secara otomatis."},{"a":"E","t":"Cegah dengan parameterized query dan validasi input."},{"a":"B","t":"Jawaban: ransomware (ransom = tebusan). Pertahanan utamanya backup yang disimpan terpisah (offline)."},{"a":"E","t":"Dengan MFA, sandi yang dicuri tidak cukup untuk masuk karena masih perlu faktor kedua."},{"a":"B","t":"Jawaban: data link (lapis 2), lapisan yang memakai alamat MAC."},{"a":"E","t":"TCP memakai koneksi (handshake) dan menjamin urutan data. UDP lebih cepat tanpa jaminan, misalnya untuk streaming dan DNS."},{"a":"E","t":"Jawaban: UU 14/2008. UU 25/2009 tentang Pelayanan Publik; UU 11/2008 tentang ITE."},{"a":"D","t":"Jawaban: PP 71/2019, yang menggantikan PP 82/2012."},{"a":"A","t":"Jawaban: interoperabilitas, yaitu data bisa dipertukarkan dan dipakai bersama antarsistem."},{"a":"D","t":"Jawaban: UU 1/2024 (perubahan kedua). UU 19/2016 adalah perubahan pertama."},{"a":"D","t":"Jawaban: pengendali data pribadi, yang menentukan tujuan. Prosesor hanya memproses atas nama pengendali."},{"a":"B","t":"Jawaban: BCP (Business Continuity Plan), untuk seluruh fungsi organisasi. DRP hanya untuk pemulihan TI."},{"a":"C","t":"Jawaban: waterfall, model yang berjalan berurutan dari satu tahap ke tahap berikutnya."},{"a":"C","t":"Jawaban: SLA (Service Level Agreement)."},{"a":"C","t":"Nilai 2,9 berada di rentang 2,6 sampai di bawah 3,5, jadi predikatnya Baik."},{"a":"B","t":"Jawaban: user acceptance testing (UAT), pengujian oleh pengguna atau pemilik proses."},{"a":"B","t":"Data pribadi: akses hanya dengan dasar hukum dan prosedur."},{"a":"A","t":"Toleransi berarti menghormati perbedaan keyakinan dan melayani semua umat dengan setara."},{"a":"C","t":"Satu Data: standar & metadata dulu, baru integrasi."}]}}</script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEYS = JSON.parse($('keys').textContent);
+const L = 'ABCDE';
+const store = {get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}, del(k){try{localStorage.removeItem(k)}catch(e){}}};
+
+// ---------- mode & aturan ----------
+// target per soal dari buku: TKP ±33 dtk, TWK ±40 dtk, TIU ±77 dtk; aturan 60 detik
+const SKD_SECS = [{code:'TWK', n:30, target:40, pass:65}, {code:'TIU', n:35, target:77, pass:80}, {code:'TKP', n:45, target:33, pass:166}];
+const MODES = [
+  {id:'to1', title:'Tryout SKD 1', desc:'110 soal · 100 menit · TWK, TIU, TKP', dur:100, secs:SKD_SECS, key:() => KEYS.skd[0]},
+  {id:'to2', title:'Tryout SKD 2', desc:'110 soal · 100 menit · lebih sulit', dur:100, secs:SKD_SECS, key:() => KEYS.skd[1]},
+  {id:'skb-bio', title:'Tryout SKB Bioproses', desc:'30 soal · 30 menit · buku Teknik Bioproses', dur:30, secs:[{code:'SKB', n:30, target:60}], key:() => ({skb:KEYS.skb.bioproses})},
+  {id:'skb-si', title:'Tryout SKB Sistem Informasi', desc:'30 soal · 30 menit · buku Sistem Informasi', dur:30, secs:[{code:'SKB', n:30, target:60}], key:() => ({skb:KEYS.skb.sistem_informasi})}
+];
+const PRESETS = [
+  {nm:'Bebas', n:20, min:20, t:54}, {nm:'TWK saja (30 soal)', n:30, min:20, t:40}, {nm:'TIU saja (35 soal)', n:35, min:45, t:77},
+  {nm:'TKP saja (45 soal)', n:45, min:25, t:33}, {nm:'Latihan bab (6 soal)', n:6, min:6, t:54}, {nm:'Simulasi SKD (110 soal)', n:110, min:100, t:54}
+];
+
+let S = null, tick = null, lastSave = 0;
+// ---------- bunyi (Web Audio; aktif setelah klik pertama) ----------
+let AC = null, soundOn = store.get('cat_sound') !== false;
+function unlock(){ try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) { AC = null; } }
+function beep(n = 1, f = 880, len = 0.15){
+  if (!soundOn) return;
+  try { navigator.vibrate && navigator.vibrate(Array(n).fill(120).flatMap(x => [x, 80])); } catch (e) {}
+  if (!AC) return;
+  for (let k = 0; k < n; k++) {
+    const t = AC.currentTime + k * (len + 0.1), o = AC.createOscillator(), g = AC.createGain();
+    o.frequency.value = f; o.type = 'sine'; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.4, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+    o.connect(g).connect(AC.destination); o.start(t); o.stop(t + len + 0.02);
+  }
+}
+document.addEventListener('pointerdown', unlock, {passive:true}); document.addEventListener('keydown', unlock);
+const alerted = {};
+
+function newSession(m){
+  let from = 0;
+  const secs = m.secs.map(s => { const o = {...s, from, to: from + s.n}; from += s.n; return o; });
+  const n = from;
+  return {mode:m.id, title:m.title, scored:!!m.key, secs, n, dur:m.dur*60, left:m.dur*60, ans:Array(n).fill(''), ragu:Array(n).fill(false), tq:Array(n).fill(0), visits:Array(n).fill(0), cur:0, paused:false, last:Date.now(), start:Date.now()};
+}
+const secOf = i => S.secs.find(s => i >= s.from && i < s.to);
+const fmt = s => { s = Math.max(0, Math.round(s)); const h = Math.floor(s/3600), m = Math.floor(s%3600/60), x = s%60; return (h ? h + ':' + String(m).padStart(2,'0') : String(m).padStart(2,'0')) + ':' + String(x).padStart(2,'0'); };
+const show = id => { for (const x of ['home','exam','result']) $(x).classList.toggle('hide', x !== id); window.scrollTo(0,0); };
+
+// ---------- beranda ----------
+function renderHome(){
+  $('modes').innerHTML = MODES.map(m => `<button class="mode" data-m="${m.id}"><b>${esc(m.title)}</b><span>${esc(m.desc)}</span></button>`).join('');
+  $('fPreset').innerHTML = PRESETS.map((p,i) => `<option value="${i}">${esc(p.nm)}</option>`).join('');
+  const saved = store.get('cat_free'); if (saved) { $('fN').value = saved.n; $('fMin').value = saved.min; $('fT').value = saved.t; }
+  const cur = store.get('cat_cur');
+  if (cur && !cur.done) {
+    $('resume').classList.remove('hide');
+    $('resume').innerHTML = `<div class="row" style="justify-content:space-between"><div><b>${esc(cur.title)}</b> belum selesai<div class="mute">Sisa waktu ${fmt(cur.left)} · ${cur.ans.filter(Boolean).length}/${cur.n} dijawab</div></div><div class="row"><button id="rDrop">Buang</button><button class="pri" id="rGo">Lanjutkan</button></div></div>`;
+    $('rGo').onclick = () => { S = cur; S.last = Date.now(); S.paused = false; startExam(); };
+    $('rDrop').onclick = () => ask('Buang sesi yang belum selesai?', () => { store.del('cat_cur'); renderHome(); });
+  } else $('resume').classList.add('hide');
+  const h = store.get('cat_hist') || [];
+  $('hist').innerHTML = h.length ? `<div class="scroll"><table><thead><tr><th>Tanggal</th><th>Mode</th><th>Hasil</th><th class="n">Waktu</th></tr></thead><tbody>${h.slice().reverse().map(r => `<tr><td>${esc(r.date)}</td><td>${esc(r.title)}</td><td>${esc(r.sum)}</td><td class="n">${fmt(r.used)}</td></tr>`).join('')}</tbody></table></div><div class="row" style="margin-top:8px"><button id="hCopy">Salin riwayat</button><button class="ghost" id="hClear">Hapus riwayat</button><span class="mute" id="hMsg"></span></div>` : '<span class="mute">Belum ada. Hasil tiap tryout tersimpan di sini.</span>';
+  if (h.length) {
+    $('hCopy').onclick = () => copy(h.map(r => `${r.date}\t${r.title}\t${r.sum}\t${fmt(r.used)}`).join('\n'), $('hMsg'));
+    $('hClear').onclick = () => ask('Hapus semua riwayat?', () => { store.del('cat_hist'); renderHome(); });
+  }
+  show('home');
+}
+$('modes').onclick = e => { const b = e.target.closest('[data-m]'); if (!b) return; const m = MODES.find(x => x.id === b.dataset.m); const go = () => { S = newSession(m); startExam(); }; store.get('cat_cur') && !store.get('cat_cur').done ? ask('Sesi lama belum selesai dan akan diganti. Lanjut?', go) : go(); };
+$('fPreset').onchange = () => { const p = PRESETS[$('fPreset').value]; $('fN').value = p.n; $('fMin').value = p.min; $('fT').value = p.t; };
+$('fStart').onclick = () => {
+  const n = Math.min(200, Math.max(1, +$('fN').value || 20)), min = Math.min(300, Math.max(1, +$('fMin').value || 20)), t = Math.min(600, Math.max(5, +$('fT').value || 54));
+  store.set('cat_free', {n, min, t});
+  const go = () => { S = newSession({id:'free', title:`Latihan bebas · ${n} soal`, dur:min, secs:[{code:'Soal', n, target:t}]}); S.scored = false; startExam(); };
+  store.get('cat_cur') && !store.get('cat_cur').done ? ask('Sesi lama belum selesai dan akan diganti. Lanjut?', go) : go();
+};
+
+// ---------- ujian ----------
+function startExam(){
+  show('exam'); unlock(); $('eSound').textContent = soundOn ? 'Bunyi: on' : 'Bunyi: off';
+  $('eTitle').textContent = S.title;
+  $('eOpts').innerHTML = [...L].map(c => `<button data-o="${c}" aria-label="Jawab ${c}">${c}</button>`).join('');
+  S.visits[S.cur]++;
+  renderExam();
+  clearInterval(tick); tick = setInterval(step, 250);
+}
+function step(){
+  const now = Date.now(), dt = (now - S.last) / 1000; S.last = now;
+  if (!S.paused && !S.done) { S.left -= dt; S.tq[S.cur] += dt; }
+  if (S.left <= 0 && !S.done) { S.left = 0; beep(3, 520, 0.35); finish(true); return; }
+  if (!S.paused) {
+    const sec = secOf(S.cur), t = S.tq[S.cur], id = S.cur + ':' + S.visits[S.cur];
+    if (t >= sec.target && !alerted['t' + id] && !S.ans[S.cur]) { alerted['t' + id] = 1; beep(1, 880); }
+    if (t >= 60 && sec.target < 60 && !alerted['s' + id] && !S.ans[S.cur]) { alerted['s' + id] = 1; beep(2, 660); }
+    for (const m of [10, 5, 1]) if (S.left <= m * 60 && S.dur > m * 60 && !alerted['m' + m]) { alerted['m' + m] = 1; beep(m === 1 ? 3 : 2, 990, 0.2); }
+  }
+  renderClock();
+  if (now - lastSave > 2000) { store.set('cat_cur', S); lastSave = now; }
+}
+function renderClock(){
+  $('eClock').textContent = fmt(S.left); $('eClock').classList.toggle('low', S.left < 300);
+  $('pClock').textContent = fmt(S.left);
+  const sec = secOf(S.cur), t = S.tq[S.cur];
+  $('eQt').textContent = Math.floor(t);
+  const r = t / sec.target, bar = $('eBar');
+  bar.firstElementChild.style.width = Math.min(100, r * 100) + '%';
+  bar.className = 'bar' + (t > Math.max(60, sec.target) ? ' b' : r > 1 ? ' w' : '');
+  $('eHint').innerHTML = t > 60 && !S.ans[S.cur] ? '<span style="color:var(--bad)">Lewat 60 detik: tandai ragu, lompat, kembali nanti.</span>' : r > 1 ? '<span style="color:var(--warn)">Melewati target soal ini.</span>' : '';
+  const left = S.ans.filter(a => !a).length;
+  $('ePace').textContent = left ? `${left} kosong · ±${Math.floor(S.left / left)} dtk/soal` : 'Semua terjawab. Cek yang ragu.';
+}
+function renderExam(){
+  const i = S.cur, sec = secOf(i);
+  $('eNo').textContent = i + 1;
+  $('eSec').textContent = sec.code === 'Soal' ? 'Soal' : `${sec.code} · no. ${i - sec.from + 1} dari ${sec.n}`;
+  $('eTarget').textContent = `Target ±${sec.target} dtk`;
+  const done = S.tq.slice(sec.from, sec.to).filter((x, k) => S.ans[sec.from + k]);
+  $('eAvg').textContent = done.length ? `Rata-rata ${sec.code}: ${Math.round(done.reduce((a, b) => a + b, 0) / done.length)} dtk` : '';
+  for (const b of $('eOpts').children) b.classList.toggle('on', b.dataset.o === S.ans[i]);
+  $('eRagu').classList.toggle('on', S.ragu[i]);
+  $('ePrev').disabled = i === 0; $('eNext').textContent = i === S.n - 1 ? 'Ke no. 1' : 'Lanjut →';
+  $('eSecs').classList.toggle('hide', S.secs.length < 2);
+  $('eSecs').innerHTML = S.secs.map(s => { const a = S.ans.slice(s.from, s.to).filter(Boolean).length; return `<button data-j="${s.from}" class="${s === sec ? 'on' : ''}">${esc(s.code)}<small>${a}/${s.n} · no. ${s.from + 1}–${s.to}</small></button>`; }).join('');
+  let h = '';
+  for (const s of S.secs) {
+    if (S.secs.length > 1) h += `<div class="gap">${esc(s.code)}</div>`;
+    for (let k = s.from; k < s.to; k++) h += `<button data-j="${k}" class="${S.ragu[k] ? 'r' : S.ans[k] ? 'a' : ''}${k === i ? ' c' : ''}" aria-label="Soal ${k + 1}">${k + 1}${S.ans[k] ? '<br><small>' + S.ans[k] + '</small>' : ''}</button>`;
+  }
+  $('eSheet').innerHTML = h;
+  $('eCount').textContent = `${S.ans.filter(Boolean).length}/${S.n} dijawab · ${S.ragu.filter(Boolean).length} ragu`;
+  renderClock();
+}
+function go(i){ if (i < 0 || i >= S.n) return; S.cur = i; S.visits[i]++; renderExam(); }
+function answer(c){ S.ans[S.cur] = S.ans[S.cur] === c ? '' : c; renderExam(); store.set('cat_cur', S); }
+$('eOpts').onclick = e => { const b = e.target.closest('[data-o]'); if (b) answer(b.dataset.o); };
+$('eSheet').onclick = e => { const b = e.target.closest('[data-j]'); if (b) go(+b.dataset.j); };
+$('eSecs').onclick = e => { const b = e.target.closest('[data-j]'); if (b) go(+b.dataset.j); };
+$('ePrev').onclick = () => go(S.cur - 1);
+$('eNext').onclick = () => go(S.cur === S.n - 1 ? 0 : S.cur + 1);
+$('eRagu').onclick = () => { S.ragu[S.cur] = !S.ragu[S.cur]; renderExam(); };
+$('eClear').onclick = () => { S.ans[S.cur] = ''; renderExam(); };
+$('eNextEmpty').onclick = () => { for (let k = 1; k <= S.n; k++) { const j = (S.cur + k) % S.n; if (!S.ans[j]) return go(j); } };
+$('eSound').onclick = () => { soundOn = !soundOn; store.set('cat_sound', soundOn); $('eSound').textContent = soundOn ? 'Bunyi: on' : 'Bunyi: off'; if (soundOn) { unlock(); beep(1, 880); } };
+const pause = on => { S.paused = on; $('pauseScreen').classList.toggle('hide', !on); store.set('cat_cur', S); };
+$('ePause').onclick = () => pause(true); $('pResume').onclick = () => pause(false);
+$('eFinish').onclick = () => { const k = S.ans.filter(a => !a).length, r = S.ragu.filter(Boolean).length; ask(`Akhiri sekarang? ${k ? k + ' soal masih kosong. ' : ''}${r ? r + ' soal bertanda ragu. ' : ''}Sisa waktu ${fmt(S.left)}.`, () => finish(false)); };
+document.addEventListener('keydown', e => {
+  if ($('exam').classList.contains('hide') || $('dlg').open || e.ctrlKey || e.metaKey || e.altKey || /INPUT|SELECT/.test(e.target.tagName)) return;
+  const k = e.key.toUpperCase();
+  if (S.paused) { if (k === ' ') { e.preventDefault(); pause(false); } return; }
+  if (L.includes(k) && k.length === 1) answer(k);
+  else if ('12345'.includes(k) && k.length === 1) answer(L[+k - 1]);
+  else if (e.key === 'ArrowRight') go(S.cur + 1);
+  else if (e.key === 'ArrowLeft') go(S.cur - 1);
+  else if (k === 'R') $('eRagu').click();
+  else if (k === 'M') $('eSound').click();
+  else if (k === ' ') { e.preventDefault(); pause(true); }
+});
+
+// ---------- hasil ----------
+function grade(){
+  const key = MODES.find(m => m.id === S.mode)?.key?.() || null;
+  const items = []; const tot = {};
+  for (const s of S.secs) {
+    let score = 0, right = 0;
+    const list = key ? (key[s.code.toLowerCase()] || []) : [];
+    for (let k = s.from; k < s.to; k++) {
+      const q = list[k - s.from], a = S.ans[k];
+      let pts = null, ok = null;
+      if (q && a) {
+        if (q.s) { pts = q.s[L.indexOf(a)]; ok = pts === 5; }
+        else { ok = a === q.a; pts = ok ? 5 : 0; }
+      } else if (q) { pts = 0; ok = false; }
+      if (pts) score += pts; if (ok) right++;
+      items.push({i:k, sec:s.code, a, q, pts, ok, t:S.tq[k], ragu:S.ragu[k], target:s.target});
+    }
+    tot[s.code] = {score, right, n:s.n, pass:s.pass, target:s.target};
+  }
+  return {key, items, tot};
+}
+function finish(auto){
+  clearInterval(tick); S.done = true; pause(false); S.done = true;
+  const g = grade(), used = S.dur - S.left;
+  let sum;
+  if (g.key && S.secs.length === 3) { const t = g.tot.TWK.score + g.tot.TIU.score + g.tot.TKP.score; sum = `TWK ${g.tot.TWK.score} · TIU ${g.tot.TIU.score} · TKP ${g.tot.TKP.score} · total ${t}`; }
+  else if (g.key) sum = `${g.tot.SKB.right}/30 benar (${Math.round(g.tot.SKB.right / 30 * 100)})`;
+  else sum = `${S.ans.filter(Boolean).length}/${S.n} dijawab`;
+  const h = store.get('cat_hist') || []; h.push({date:new Date().toLocaleString('id-ID', {dateStyle:'medium', timeStyle:'short'}), title:S.title, sum, used}); store.set('cat_hist', h.slice(-50));
+  store.del('cat_cur');
+  renderResult(g, used, auto);
+}
+function renderResult(g, used, auto){
+  const T = g.tot; let head = '';
+  if (g.key && S.secs.length === 3) {
+    const total = T.TWK.score + T.TIU.score + T.TKP.score, pass = ['TWK','TIU','TKP'].every(c => T[c].score >= T[c].pass);
+    head = `<div class="scores">${['TWK','TIU','TKP'].map(c => `<div class="sc ${T[c].score >= T[c].pass ? 'ok' : 'no'}"><span class="mute">${c} (ambang ${T[c].pass})</span><b>${T[c].score}</b><span class="mute">${c === 'TKP' ? 'maks 225' : T[c].right + '/' + T[c].n + ' benar'}</span></div>`).join('')}<div class="sc ${total >= 430 ? 'ok' : ''}"><span class="mute">Total (target buku 430)</span><b>${total}</b><span class="mute">maks 550</span></div></div>
+      <div class="verdict" style="color:var(${pass ? '--ok' : '--bad'})">${pass ? 'Lulus ambang batas ketiganya.' : 'Belum lulus ambang batas: ' + ['TWK','TIU','TKP'].filter(c => T[c].score < T[c].pass).join(', ') + '.'}</div>`;
+  } else if (g.key) {
+    head = `<div class="scores"><div class="sc"><span class="mute">Benar</span><b>${T.SKB.right}/30</b><span class="mute">skala 100: ${Math.round(T.SKB.right / 30 * 100)}</span></div></div>`;
+  }
+  const answered = g.items.filter(x => x.a), slow = g.items.filter(x => x.t > Math.max(60, x.target));
+  const avg = code => { const l = g.items.filter(x => x.sec === code && x.a); return l.length ? Math.round(l.reduce((a, b) => a + b.t, 0) / l.length) : 0; };
+  const timeRows = S.secs.map(s => `<tr><td>${esc(s.code)}</td><td class="n">${fmt(g.items.filter(x => x.sec === s.code).reduce((a, b) => a + b.t, 0))}</td><td class="n">${avg(s.code)} dtk</td><td class="n">${s.target} dtk</td><td class="n">${g.items.filter(x => x.sec === s.code && x.t > Math.max(60, s.target)).length}</td></tr>`).join('');
+  $('result').innerHTML = `<h1>${esc(S.title)}</h1><p class="mute">${auto ? 'Waktu habis. ' : ''}Dipakai ${fmt(used)} dari ${fmt(S.dur)} · ${answered.length}/${S.n} dijawab</p>${head}
+    <h2>Waktu per bagian</h2><div class="scroll"><table><thead><tr><th>Bagian</th><th class="n">Total</th><th class="n">Rata-rata</th><th class="n">Target</th><th class="n">Lama*</th></tr></thead><tbody>${timeRows}</tbody></table></div><p class="mute">*Lama: lebih dari 60 detik atau lebih dari target. Latih tipe soal itu di bab terkait.</p>
+    <h2>Tinjau soal</h2><div class="filters" id="rf">${[['wrong','Salah / kosong'],['slow','Lama (' + slow.length + ')'],['ragu','Ragu'],['all','Semua']].filter(f => g.key || f[0] !== 'wrong').map((f, k) => `<button data-f="${f[0]}" class="${k === 0 ? 'on' : ''}">${f[1]}</button>`).join('')}</div>
+    <div id="rt"></div>
+    <div class="row" style="margin-top:16px"><button id="rCopy">Salin ringkasan</button><button class="pri" id="rHome">Beranda</button><span class="mute" id="rMsg"></span></div>`;
+  const table = f => {
+    const l = g.items.filter(x => f === 'all' || (f === 'wrong' && x.ok === false) || (f === 'slow' && x.t > Math.max(60, x.target)) || (f === 'ragu' && x.ragu));
+    if (!l.length) return '<p class="mute">Tidak ada soal di filter ini.</p>';
+    return `<table class="stack"><thead><tr><th>No.</th><th>Jawab</th>${g.key ? '<th>Kunci</th><th>Skor</th>' : ''}<th class="n">Waktu</th>${g.key ? '<th>Trik</th>' : ''}</tr></thead><tbody>${l.map(x => `<tr><td><b>${x.i + 1}</b> <span class="mute">${esc(x.sec)}</span>${x.ragu ? ' <span class="tag r">ragu</span>' : ''}</td><td>${esc(x.a || '—')}</td>${g.key ? `<td>${x.q ? esc(x.q.s ? x.q.s.map((v, k) => L[k] + v).join(' ') : x.q.a) : ''}</td><td>${x.pts === null ? '' : `<span class="tag ${x.ok ? 'ok' : 'no'}">${x.pts}</span>`}</td>` : ''}<td class="n">${Math.round(x.t)} dtk</td>${g.key ? `<td>${x.q ? esc(x.q.t) : ''}</td>` : ''}</tr>`).join('')}</tbody></table>`;
+  };
+  $('rt').innerHTML = table(g.key ? 'wrong' : 'slow');
+  if (!g.key) $('rf').firstElementChild.classList.add('on');
+  $('rf').onclick = e => { const b = e.target.closest('[data-f]'); if (!b) return; for (const x of $('rf').children) x.classList.toggle('on', x === b); $('rt').innerHTML = table(b.dataset.f); };
+  $('rHome').onclick = renderHome;
+  const h = store.get('cat_hist') || [], last = h[h.length - 1];
+  $('rCopy').onclick = () => copy(`${S.title}\n${last ? last.sum : ''}\nWaktu ${fmt(used)}\nSoal lama: ${slow.map(x => x.i + 1).join(', ') || '-'}`, $('rMsg'));
+  show('result');
+}
+
+// ---------- utilitas ----------
+let dlgYes = null;
+function ask(text, yes){ $('dlgText').textContent = text; dlgYes = yes; try { $('dlg').showModal(); } catch (e) { if (yes) yes(); } }
+$('dlgYes').onclick = () => { $('dlg').close(); const f = dlgYes; dlgYes = null; if (f) f(); };
+$('dlgNo').onclick = () => { $('dlg').close(); dlgYes = null; };
+async function copy(text, el){ try { await navigator.clipboard.writeText(text); el.textContent = 'Tersalin.'; } catch (e) { el.textContent = 'Gagal menyalin.'; } }
+window.addEventListener('beforeunload', () => { if (S && !S.done) store.set('cat_cur', S); });
+document.addEventListener('visibilitychange', () => { if (S && !S.done && document.hidden) store.set('cat_cur', S); });
+
+// PWA: service worker hanya jika di-host (https / localhost)
+try { if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
+let deferred = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; $('install').classList.remove('hide'); });
+$('install').onclick = async () => { if (!deferred) return; deferred.prompt(); try { await deferred.userChoice; } catch (e) {} deferred = null; $('install').classList.add('hide'); };
+
+renderHome();
+}
+</script>
+</body>
+</html>
