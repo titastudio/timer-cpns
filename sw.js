@@ -1,5 +1,5 @@
 // Cache semua file supaya aplikasi jalan offline. Naikkan VERSION setiap kali file diubah.
-const VERSION = 'timer-skd-v4';
+const VERSION = 'timer-skd-v5';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
