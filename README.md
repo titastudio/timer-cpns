@@ -4,6 +4,7 @@ Lembar jawaban + timer per soal untuk buku **Kerjakan & Lulus CPNS 2026**. Soal 
 
 ## Fitur
 - **Tryout SKD 1 & 2** (110 soal, 100 menit) dan **Tryout SKB** Bioproses / Sistem Informasi (30 soal, 30 menit). Kunci dari buku sudah tertanam, jadi nilai langsung dihitung: TWK/TIU benar 5, TKP 1–5 per opsi.
+- **Isu aktual 2026 (TWK):** 20 soal dari buku (per 28 Nov 2026), dinilai otomatis.
 - **Latihan bebas** tanpa kunci: atur jumlah soal, waktu total, dan target per soal (ada preset TWK, TIU, TKP, bab, simulasi).
 - **Timer per soal** dengan target per subtes (TWK 40 dtk, TIU 77 dtk, TKP 33 dtk) dan peringatan aturan 60 detik.
 - Hitung mundur total, tempo sisa (detik per soal kosong), tandai ragu, lompat ke soal kosong, jeda.
